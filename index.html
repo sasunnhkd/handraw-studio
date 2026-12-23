@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Handraw · Photo style prompts</title>
+<link rel="manifest" href="handraw.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="gallery.css">
+<script defer src="catalog.js"></script>
+<script defer src="gallery.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="./"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v32M4 20h32M8.7 8.7l22.6 22.6M8.7 31.3L31.3 8.7"/></svg>handraw</a>
+<nav><button id="explore" aria-pressed="true" data-icon="compass">Explore</button><button id="saved" aria-pressed="false" data-icon="heart">Saved</button></nav>
+<button id="help" data-icon="help" aria-label="How it works"><span>How it works</span></button>
+</div></header>
+<main class="wrap">
+<div class="tools">
+<h1><span>Explore styles</span><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 17Q7 10 8 4M14 21L27 8M19 30L32 26"/></svg></h1>
+<label class="search" data-icon="search"><input type="search" placeholder="Search styles, artists, or keywords" aria-label="Search styles, artists, or keywords"></label>
+</div>
+<div id="filters" role="group" aria-label="Categories"></div>
+<div id="count" role="status"></div>
+<section id="gallery" aria-label="Style examples"></section>
+<section id="empty" hidden><h2></h2><p></p><button class="primary">Explore all styles</button></section>
+</main>
+<dialog id="detail" aria-labelledby="title">
+<button class="close" data-icon="close" aria-label="Close"></button>
+<img alt="">
+<div class="body">
+<small></small><h2 id="title"></h2>
+<label for="prompt">Photo prompt</label>
+<textarea id="prompt" spellcheck="false"></textarea>
+<p>Attach your photo in an AI image editor, then paste this prompt.</p>
+<button class="primary" data-icon="copy">Copy prompt</button>
+</div></dialog>
+<dialog id="guide" aria-labelledby="how">
+<button class="close" data-icon="close" aria-label="Close"></button>
+<h2 id="how">How it works</h2>
+<ol><li>Choose a style example. Tap the heart to save it on this device.</li><li>Edit the suggested prompt or copy it directly from the gallery.</li><li>Attach your photo in an AI image editor and paste the prompt. Your editor creates the new image.</li></ol>
+<p>To install Handraw, open the Share menu on iPhone or the browser menu on Android and choose Add to Home Screen or Install app.</p>
+
+</dialog>
+<div id="toast" role="status"></div>
+</body></html>
