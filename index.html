@@ -10,12 +10,13 @@
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="gallery.css">
 <script defer src="catalog.js"></script>
+<script defer src="svg-data.js"></script>
 <script defer src="gallery.js"></script>
 </head>
 <body>
 <header><div class="wrap">
-<a class="brand" href="./"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v32M4 20h32M8.7 8.7l22.6 22.6M8.7 31.3L31.3 8.7"/></svg>handraw</a>
-<nav><button id="explore" aria-pressed="true" data-icon="compass">Explore</button><button id="saved" aria-pressed="false" data-icon="heart">Saved</button></nav>
+<a class="brand" aria-label="Handraw home" href="./"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v32M4 20h32M8.7 8.7l22.6 22.6M8.7 31.3L31.3 8.7"/></svg>handraw</a>
+<nav><button id="explore" aria-pressed="true" data-icon="compass">Explore</button><button id="report" aria-pressed="false">SVG report</button><button id="saved" aria-pressed="false" data-icon="heart">Saved</button></nav>
 <button id="help" data-icon="help" aria-label="How it works"><span>How it works</span></button>
 </div></header>
 <main class="wrap">
@@ -23,6 +24,16 @@
 <h1><span>Explore styles</span><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 17Q7 10 8 4M14 21L27 8M19 30L32 26"/></svg></h1>
 <label class="search" data-icon="search"><input type="search" placeholder="Search styles, artists, or keywords" aria-label="Search styles, artists, or keywords"></label>
 </div>
+<section id="study" hidden aria-label="Titanic study">
+<p id="scope"></p>
+<div class="ratings">
+<label>Static SVG<select id="staticFit"></select></label>
+<label>Layered video<select id="videoFit"></select></label>
+</div>
+<details><summary>Study notes &amp; downloads</summary>
+<p>Static SVG · 2 Dec 2026. Layered video · 5 Dec 2026. These ratings describe the Titanic examples. Results will vary with your photo. SVGs are automatic 24-color traces with approximate details. None has separate animation layers. Motion requires grouping, pivots and repairs to hidden areas.</p>
+<div class="downloads"><a href="downloads/handraw-76-svg.zip" download id="bundle"></a><a href="downloads/per-style-results.csv" download>Results CSV</a><a href="downloads/svg-report.md" download>Full report (Markdown)</a></div>
+</details></section>
 <div id="filters" role="group" aria-label="Categories"></div>
 <div id="count" role="status"></div>
 <section id="gallery" aria-label="Style examples"></section>
@@ -33,6 +44,7 @@
 <img alt="">
 <div class="body">
 <small></small><h2 id="title"></h2>
+<details id="assessment"><summary></summary><div id="findings"></div></details>
 <label for="prompt">Photo prompt</label>
 <textarea id="prompt" spellcheck="false"></textarea>
 <p>Attach your photo in an AI image editor, then paste this prompt.</p>
@@ -41,6 +53,7 @@
 <dialog id="guide" aria-labelledby="how">
 <button class="close" data-icon="close" aria-label="Close"></button>
 <h2 id="how">How it works</h2>
+<p>Open SVG report to filter by vector and animation suitability. Tap a style to see its assessment and available downloads.</p>
 <ol><li>Choose a style example. Tap the heart to save it on this device.</li><li>Edit the suggested prompt or copy it directly from the gallery.</li><li>Attach your photo in an AI image editor and paste the prompt. Your editor creates the new image.</li></ol>
 <p>To install Handraw, open the Share menu on iPhone or the browser menu on Android and choose Add to Home Screen or Install app.</p>
 

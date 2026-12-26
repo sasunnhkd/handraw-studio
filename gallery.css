@@ -96,3 +96,47 @@ dialog #toast:not(:empty){bottom:auto;top:10vh}
 #detail img[hidden]{display:none}
 #detail img[hidden]+.body{padding-top:48px}
 .open .unavailable{display:grid;place-items:center;aspect-ratio:1;margin:0;background:#f5f4f2;border-radius:16px;color:#686763;font-size:13px}
+
+#study{margin-bottom:14px;padding:18px 20px;background:#f8f7f4;border-radius:18px}
+#scope{margin:0 0 14px;color:var(--ink)}
+.ratings,.downloads{display:flex;gap:12px;flex-wrap:wrap}
+.ratings label{flex:1;min-width:0;font-weight:600;font-size:14px}
+.ratings select{display:block;width:100%;margin-top:6px;padding:0 10px;height:44px;background:white;color:var(--ink);border:1px solid #d9d7d3;border-radius:10px;font-size:16px}
+summary{cursor:pointer;font-weight:600;font-size:14px;padding:14px 0}
+#study summary{padding-bottom:0}
+.downloads a,#findings a{display:inline-block;font-weight:600;font-size:14px;padding:10px 0;text-underline-offset:4px}
+#count.visible{position:static;clip-path:none;margin:-10px 0 16px;font-size:14px;color:#656362}
+.open .badge{display:table;margin:5px 0 0 1px;padding:4px 7px;border-radius:7px;background:#f3f2f0;font-size:12px;font-weight:500;line-height:1.35}
+.badge.good,.badge.recommended{color:#126042;background:#e6f6ec}
+.badge.conditional{color:#80500e;background:#fff1d9}
+#assessment{border-block:1px solid var(--line);margin-bottom:16px}
+#findings{font-size:14px;padding-bottom:8px}
+#findings h3{margin:14px 0 6px;font-size:17px}
+#findings h3:first-child{margin-top:0}
+#findings h4{margin:12px 0 6px}
+#findings p{margin:6px 0;font-size:14px}
+#findings img{height:auto;aspect-ratio:4/3;border-radius:12px}
+#detail:has(details[open])>img{display:none}
+#detail:has(details[open]) .body{padding-top:36px}
+#detail:has(details[open]) .close{position:sticky;float:right;margin-right:12px}
+@media(max-width:700px){
+ nav{gap:13px}
+ #saved svg{display:none}
+ #help{margin-left:8px}
+ #study{padding:14px}
+ #scope{font-size:14px}
+ .ratings{gap:8px}
+ .ratings select{padding:0 4px}
+}
+@media(max-width:420px){
+ .brand{font-size:20px}
+ .brand svg{width:22px}
+ nav button{font-size:13px}
+ nav{gap:10px}
+}
+@media(max-width:380px){
+ .brand{font-size:0;gap:0}
+ .brand svg{width:28px}
+ nav{margin:auto}
+ #help{margin-left:0}
+}

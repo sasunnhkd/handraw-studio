@@ -33,7 +33,7 @@ function promptFor(s) {
   return edits.get(s.id) ?? `Restyle the attached photo as ${title(s)}. ${s.description} Apply this treatment consistently to the foreground and background. Preserve the original framing, pose, facial features, expression and recognizable details. Keep all subjects in place. Add no lettering, logos or watermarks.`;
 }
 
-let category = 'all', savedOnly = false, current, timer;
+let category = 'all', savedOnly = false, reporting = false, current, timer;
 const favorites = new Set();
 const input = $('input'), detail = $('#detail'), field = $('#prompt');
 const storageKey = 'handraw.favorites';
@@ -56,6 +56,7 @@ function showStyle(s) {
   img.alt = title(s) + ' style example';
   $('#title').textContent = title(s);
   detail.querySelector('small').textContent = categories[group(s)] + ' · ' + s.id;
+  assessment(s);
   field.value = promptFor(s);
   detail.querySelector('.primary').disabled = !field.value.trim();
   detail.append($('#toast'));
@@ -99,6 +100,11 @@ function card(s) {
   };
   preview.src = s.image;
   el.querySelector('.open > span').textContent = title(s);
+  if (reporting) {
+    const row = rows.get(s.id);
+    const open = el.querySelector('.open');
+    open.append(badge('SVG', row?.suitability), badge('Video', row?.video.fit));
+  }
   el.querySelector('.open').onclick = () => showStyle(s);
   const quick = el.querySelector('.copy'), heart = el.querySelector('.favorite');
   quick.setAttribute('aria-label','Copy prompt for ' + title(s));
@@ -119,6 +125,10 @@ function card(s) {
 function render() {
   const words = input.value.toLowerCase().trim().split(/\s+/);
   const results = styles.filter(s => {
+    if (reporting) {
+      const row = rows.get(s.id);
+      if (!matches(staticFit, row?.suitability) || !matches(videoFit, row?.video.fit)) return false;
+    }
     if (savedOnly && !favorites.has(s.id)) return false;
     if (category !== 'all' && category !== group(s)) return false;
     const text = [title(s),s.name,s.author,s.category,s.description,s.id,categories[group(s)]].join(' ').toLowerCase();
@@ -127,9 +137,10 @@ function render() {
   $('#gallery').replaceChildren(...results.map(card));
   $('#count').textContent = results.length + (results.length === 1 ? ' style' : ' styles');
   $('#empty').hidden = !!results.length;
+  $('#count').classList.toggle('visible', reporting);
   const empty = savedOnly && !favorites.size;
   $('#empty h2').textContent = empty ? 'No saved styles yet' : 'No matching styles';
-  $('#empty p').textContent = empty ? 'Tap the heart on a style to find it here.' : 'Try another keyword or category.';
+  $('#empty p').textContent = empty ? 'Tap the heart on a style to find it here.' : 'Try another keyword, category or rating.';
   for (const b of $('#filters').children) b.setAttribute('aria-pressed', b.value === category);
 }
 for (const [id,label] of Object.entries(categories)) {
@@ -143,18 +154,106 @@ for (const [id,label] of Object.entries(categories)) {
   };
   $('#filters').append(b);
 }
-function switchView(saved) {
-  savedOnly = saved;
-  $('h1 span').textContent = saved ? 'Saved styles' : 'Explore styles';
-  $('#saved').setAttribute('aria-pressed', saved);
-  $('#explore').setAttribute('aria-pressed', !saved);
+const study = window.HANDRAW_SVG_REPORT;
+const rows = new Map(study.rows.map(row => [row.id, row]));
+const staticFit = $('#staticFit'), videoFit = $('#videoFit');
+const svgLabels = {good:'Good candidate', conditional:'Simplify', poor:'Keep raster', unknown:'Not assessed'};
+const motionLabels = {recommended:'Recommended after layer preparation', conditional:'Simplify or redraw', poor:'Raster or hybrid', unknown:'Not assessed'};
+function options(select, labels, rating) {
+  select.add(new Option('All ratings', 'all'));
+  for (const [key, label] of Object.entries(labels)) {
+    const count = styles.filter(s => (rating(rows.get(s.id)) ?? 'unknown') === key).length;
+    select.add(new Option(label + ' · ' + count, key));
+  }
+  select.onchange = render;
+}
+options(staticFit, svgLabels, row => row?.suitability);
+options(videoFit, motionLabels, row => row?.video.fit);
+function matches(select, value) {
+  return select.value === 'all' || select.value === (value ?? 'unknown');
+}
+const traces = study.rows.filter(row => row.svg).length;
+$('#scope').textContent = `Titanic study · ${rows.size} assessed · ${styles.length - rows.size} not assessed. ${traces} good SVG candidates. ${study.videoAssessment.counts.recommended} recommended for video after layer preparation.`;
+$('#bundle').textContent = `All ${traces} SVGs (ZIP, ${Math.round(study.zipBytes / 1048576)} MB)`;
+function badge(kind, value) {
+  const badge = document.createElement('small');
+  badge.className = 'badge ' + (value || 'unknown');
+  badge.textContent = kind + ' · ' + (kind === 'SVG' ? svgLabels : motionLabels)[value || 'unknown'];
+  return badge;
+}
+function assessment(s) {
+  const row = rows.get(s.id);
+  const panel = $('#assessment'), summary = panel.querySelector('summary'), box = $('#findings');
+  panel.open = false;
+  box.replaceChildren();
+  summary.textContent = row ? 'SVG & video assessment' : 'SVG & video · Not assessed';
+  panel.ontoggle = () => {
+    if (!panel.open || box.childElementCount) return;
+    function add(tag, text) {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      box.append(node);
+      return node;
+    }
+    function preview(path, label) {
+      add('h4', label);
+      const image = add('img', '');
+      image.alt = label + ' for ' + s.id;
+      image.onerror = () => image.replaceWith('Preview unavailable. Reopen this style when online.');
+      image.src = path;
+    }
+    if (!row) {
+      add('p','No Titanic illustration was available for this style. SVG and video suitability are unknown. No vector file is available.');
+      return;
+    }
+    add('h3', 'Static SVG · ' + svgLabels[row.suitability]);
+    add('p', row.reason + ' ' + row.method);
+    preview(row.image, 'Titanic study example');
+    if (row.svg) {
+      preview(row.svg, 'Automatic SVG trace');
+      add('p', `${row.width} × ${row.height} · ${row.paths.toLocaleString()} paths · ${row.video.groups} groups. Colors and details are approximate.`);
+      const link = add('a', 'Download ' + s.id + ' SVG');
+      link.href = row.svg;
+      link.download = s.id + '.svg';
+    } else add('p','No downloadable SVG for this example.');
+    add('h3', 'Layered video · ' + motionLabels[row.video.fit]);
+    add('p', row.video.reason);
+    add('h4', row.video.approach);
+    add('p', row.video.preparation);
+  };
+  panel.open = reporting;
+}
+document.addEventListener('click', event => {
+  if (!navigator.onLine && event.target.closest('a[download]')) {
+    event.preventDefault();
+    notify('Connect to the internet to download files');
+  }
+});
+
+function switchView(view) {
+  savedOnly = view === 'saved';
+  reporting = view === 'report';
+  $('#study').hidden = !reporting;
+  staticFit.value = videoFit.value = 'all';
+  $('h1 span').textContent = reporting ? 'SVG report' : savedOnly ? 'Saved styles' : 'Explore styles';
+  for (const button of document.querySelectorAll('nav button')) button.setAttribute('aria-pressed', button.id === view);
   input.value = '';
   category = 'all';
   $('#filters').scrollLeft = 0;
   render();
 }
-$('#saved').onclick = () => switchView(true);
-$('#explore').onclick = $('#empty button').onclick = () => switchView(false);
+for (const button of document.querySelectorAll('nav button')) {
+  button.onclick = () => {
+    history.pushState(null, '', button.id === 'explore' ? location.pathname : '#' + button.id);
+    switchView(button.id);
+  };
+}
+$('#empty button').onclick = () => $('#explore').click();
 input.oninput = render;
-render();
+function route() {
+  if (detail.open) detail.close();
+  switchView(['#saved','#report'].includes(location.hash) ? location.hash.slice(1) : 'explore');
+}
+window.addEventListener('popstate', route);
+route();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./worker.js').catch(() => notify('Offline access unavailable'));
